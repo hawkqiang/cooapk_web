@@ -1,0 +1,18 @@
+# 运行产物与测试基准（含真实登录 Cookie，绝不提交）
+/build/
+/.benchmark/
+/data/
+**/data/
+**/accounts.json
+**/performance*.txt
+**/ui-test.txt
+**/login-test.txt
+**/snapshot.*
+**/login-trace.txt
+*.log
+
+# 本地开发工具
+.work/
+tools/ProbeCookie.cs
+__pycache__/
+*.pyc

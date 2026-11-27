@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src https: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>酷安 · cooapk_web</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="lib/md5.js"></script>
+  <script defer src="lib/bcrypt.js"></script>
+  <script defer src="core/coolapk-auth.js"></script>
+  <script defer src="core/bridge.js"></script>
+  <script defer src="feed.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">跳到主要内容</a>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="icon-btn" type="button" title="折叠/展开侧栏" aria-label="切换侧栏">☰</button>
+      <a href="#home/hot" class="brand" aria-label="酷安首页">
+        <span class="brand-logo" aria-hidden="true">CA</span>
+        <span class="brand-name">酷安</span>
+      </a>
+      <div class="nav-controls" role="group" aria-label="页面导航">
+        <button id="btn-back" class="icon-btn" type="button" title="后退" aria-label="后退">←</button>
+        <button id="btn-forward" class="icon-btn" type="button" title="前进" aria-label="前进">→</button>
+        <button id="btn-refresh" class="icon-btn" type="button" title="刷新当前页" aria-label="刷新">↻</button>
+        <button id="btn-top" class="icon-btn" type="button" title="回到顶部" aria-label="回到顶部">↑</button>
+      </div>
+    </div>
+
+    <form id="global-search-form" class="search-box" role="search">
+      <span class="search-ico" aria-hidden="true">🔍</span>
+      <input id="global-search-input" type="search" maxlength="100" placeholder="搜索应用、动态、用户、话题" autocomplete="off" aria-label="全局搜索">
+      <kbd class="kbd-hint" aria-hidden="true">Ctrl+K</kbd>
+      <div id="search-suggest" class="suggest-drop" hidden></div>
+    </form>
+
+    <div class="topbar-right">
+      <button id="btn-theme" class="icon-btn" type="button" title="切换深浅色主题" aria-label="切换主题">🌙</button>
+      <button id="btn-compose" class="icon-btn" type="button" title="发布动态" aria-label="发布动态">✎</button>
+      <button id="btn-notify" class="icon-btn badge-wrap" type="button" title="通知" aria-label="通知">🔔<span id="notify-dot" class="dot" hidden></span></button>
+      <button id="btn-msg" class="icon-btn" type="button" title="私信消息" aria-label="私信">✉</button>
+      <button id="btn-account" class="account-pill" type="button" title="登录或切换账号">
+        <span id="account-avatar" class="mini-avatar">游</span>
+        <span id="account-name">登录</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar" aria-label="主导航">
+      <nav id="nav-primary" class="nav-group"></nav>
+      <hr class="nav-sep">
+      <nav id="nav-personal" class="nav-group"></nav>
+      <hr class="nav-sep">
+      <nav id="nav-system" class="nav-group"></nav>
+      <div class="sidebar-foot">
+        <div class="foot-ver"><span>cooapk_web</span><span class="ver-tag">WebView2</span></div>
+        <div class="foot-note">非官方 · 公开接口</div>
+      </div>
+    </aside>
+
+    <main id="content" class="center" tabindex="-1">
+      <div id="subnav-wrap" class="subnav-wrap">
+        <nav id="channels" class="channels" aria-label="频道切换"></nav>
+      </div>
+      <section id="view" class="view" aria-label="内容区">
+        <div class="card state-card">正在加载酷安信息流…</div>
+      </section>
+    </main>
+
+    <aside id="rail" class="rail" aria-label="热榜与热门话题">
+      <section class="rail-card">
+        <header class="rail-head">
+          <h2>本月热榜</h2>
+          <button id="refresh-rank" class="text-btn" type="button" title="刷新热榜">↻</button>
+        </header>
+        <div id="ranking" class="rank-list"></div>
+      </section>
+      <section class="rail-card">
+        <header class="rail-head">
+          <h2>热门话题</h2>
+          <button id="next-topics" class="text-btn" type="button">↻ 换一换</button>
+        </header>
+        <div id="trending" class="topic-rank-list"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Image Lightbox -->
+  <dialog id="lightbox" class="modal lightbox" aria-label="图片预览">
+    <div class="lb-bar">
+      <span id="lb-counter">1 / 1</span>
+      <div class="lb-actions">
+        <button id="lb-prev" type="button" aria-label="上一张">‹ 上一张</button>
+        <button id="lb-next" type="button" aria-label="下一张">下一张 ›</button>
+        <button id="lb-open" type="button">浏览器打开 ↗</button>
+        <button id="lb-close" type="button" class="primary-btn">关闭 ✕</button>
+      </div>
+    </div>
+    <div class="lb-stage"><img id="lb-img" alt="预览图片"></div>
+  </dialog>
+
+  <!-- Account / Login Modal -->
+  <dialog id="login-modal" class="modal panel-modal" aria-labelledby="login-title">
+    <header class="modal-head">
+      <h2 id="login-title">账号与登录</h2>
+      <button type="button" class="icon-btn modal-close" data-close="login-modal" aria-label="关闭">✕</button>
+    </header>
+    <div class="modal-body">
+      <div id="saved-accounts" class="account-list"></div>
+      <div class="login-actions">
+        <button id="btn-oauth-login" type="button" class="primary-btn full">酷安官方网页授权登录（推荐）</button>
+        <p class="hint">将弹出官方 <code>account.coolapk.com</code> 授权窗口，支持扫码或短信登录；凭据仅保存在本机 <code>data/accounts.json</code>，绝不上传第三方。</p>
+      </div>
+      <details class="cookie-box">
+        <summary>备用：手动导入 Cookie</summary>
+        <form id="cookie-form">
+          <textarea id="cookie-input" rows="3" placeholder="必填：粘贴包含 uid=...; token=...; SESSID=... 的 Cookie 字符串"></textarea>
+          <button type="submit" class="secondary-btn">导入并验证</button>
+        </form>
+      </details>
+      <p id="login-status" class="status-line" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- Compose Feed Modal -->
+  <dialog id="compose-modal" class="modal panel-modal" aria-labelledby="compose-title">
+    <header class="modal-head">
+      <h2 id="compose-title">发布新动态</h2>
+      <button type="button" class="icon-btn modal-close" data-close="compose-modal" aria-label="关闭">✕</button>
+    </header>
+    <form id="compose-form" class="modal-body">
+      <textarea id="compose-text" rows="5" maxlength="2000" placeholder="分享新鲜事、数码体验或 #话题# …" required></textarea>
+      <div class="compose-foot">
+        <span id="compose-status" class="status-line" role="status"></span>
+        <button type="submit" class="primary-btn">发布动态</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <noscript>请启用 JavaScript 以运行 cooapk_web。</noscript>
+</body>
+</html>
