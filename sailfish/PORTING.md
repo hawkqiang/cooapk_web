@@ -70,7 +70,21 @@ cooapk_sailfish/
 └── build-sailfish.sh          # 在 Sailfish SDK 中的构建命令参考
 ```
 
-## 五、构建与安装（需要 Sailfish SDK 时）
+## 五、构建与安装
+
+### 方式 A：手机本地编译（不需要桌面 SDK）
+
+Sailfish 设备本身是完整 Linux，一加6 性能足够本地编译。把整个项目目录放到手机上：
+
+```bash
+cd ~/cooapk_sailfish
+bash build-on-device.sh     # 自动装 gcc/qmake/Qt 开发包 + qmake + make
+./cooapk_sailfish           # 直接运行测试
+```
+
+约束：社区移植版可能缺 gtk/qt 开发包仓库；本地编译耗时数分钟~十几分钟且发热。
+
+### 方式 B：桌面 Sailfish SDK 交叉编译（标准方式）
 
 1. **安装 Sailfish SDK**（Desktop SDK，含 QtCreator + sfdk）：
    - 官网：https://docs.sailfishos.org/Tools/Sailfish_SDK/
