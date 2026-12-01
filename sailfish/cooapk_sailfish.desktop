@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=cooapk_web
+Name[zh_CN]=酷安桌面
+Comment=Unofficial Coolapk client for Sailfish OS
+Exec=/usr/bin/cooapk_sailfish
+Icon=cooapk_sailfish
+Terminal=false
+Categories=Network;Internet;
+X-Sailfish-Application-Class=cooapk_sailfish
